@@ -1,0 +1,180 @@
+
+
+Index · HTML
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spark — Random Fact Generator</title>
+<style>
+  :root{
+    --bg: #12122b;
+    --bg-2: #1c1c40;
+    --card: #1f2050;
+    --accent: #ffb454;
+    --accent-2: #7ee0c3;
+    --text: #f3f1ff;
+    --text-dim: #a9a7cf;
+  }
+  * { box-sizing: border-box; }
+  html,body{
+    margin:0; padding:0; min-height:100vh;
+    background: radial-gradient(circle at 20% 10%, var(--bg-2), var(--bg) 60%);
+    font-family: 'Georgia', 'Times New Roman', serif;
+    color: var(--text);
+    display:flex; align-items:center; justify-content:center;
+    overflow-x:hidden;
+  }
+  .wrap{
+    width: min(560px, 92vw);
+    padding: 2.5rem 2rem;
+    text-align:center;
+  }
+  .eyebrow{
+    font-family: 'Trebuchet MS', sans-serif;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    font-size: 0.7rem;
+    color: var(--accent-2);
+    margin-bottom: 0.8rem;
+  }
+  h1{
+    font-size: clamp(2rem, 6vw, 3rem);
+    margin: 0 0 0.3rem;
+    font-weight: 700;
+  }
+  .sub{
+    font-family: 'Trebuchet MS', sans-serif;
+    color: var(--text-dim);
+    font-size: 0.95rem;
+    margin-bottom: 2.2rem;
+  }
+  .card{
+    background: var(--card);
+    border-radius: 18px;
+    padding: 2.2rem 1.8rem;
+    min-height: 160px;
+    display:flex; align-items:center; justify-content:center;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+    border: 1px solid rgba(255,255,255,0.06);
+    transition: transform 0.15s ease;
+  }
+  .card.flip{
+    animation: flip 0.5s ease;
+  }
+  @keyframes flip{
+    0%{ transform: rotateX(0deg); opacity:1; }
+    45%{ transform: rotateX(90deg); opacity:0.3; }
+    55%{ transform: rotateX(90deg); opacity:0.3; }
+    100%{ transform: rotateX(0deg); opacity:1; }
+  }
+  #fact{
+    font-size: 1.25rem;
+    line-height: 1.5;
+  }
+  #fact .num{
+    color: var(--accent);
+    font-family: 'Trebuchet MS', sans-serif;
+    font-weight: 700;
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    display:block;
+    margin-bottom: 0.7rem;
+  }
+  button{
+    margin-top: 2rem;
+    font-family: 'Trebuchet MS', sans-serif;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    font-size: 0.85rem;
+    background: var(--accent);
+    color: #16162e;
+    border: none;
+    padding: 0.9rem 1.8rem;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  button:hover{
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(255,180,84,0.35);
+  }
+  button:active{ transform: translateY(0); }
+  button:focus-visible{
+    outline: 3px solid var(--accent-2);
+    outline-offset: 3px;
+  }
+  footer{
+    margin-top: 2.5rem;
+    font-family: 'Trebuchet MS', sans-serif;
+    font-size: 0.75rem;
+    color: var(--text-dim);
+  }
+  @media (prefers-reduced-motion: reduce){
+    .card.flip{ animation: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="eyebrow">Curiosity, on demand</div>
+    <h1>Spark</h1>
+    <p class="sub">A tiny dynamic fact generator. Tap the button — the content changes live in your browser.</p>
+ 
+    <div class="card" id="card">
+      <div id="fact">
+        <span class="num" id="count">FACT 01</span>
+        <span id="factText">Loading...</span>
+      </div>
+    </div>
+ 
+    <button id="btn" onclick="showFact()">Give me another</button>
+ 
+    <footer>Built &amp; hosted on GitHub Pages</footer>
+  </div>
+ 
+<script>
+  const facts = [
+    "Honey never spoils — archaeologists have found 3,000-year-old honey in Egyptian tombs that's still edible.",
+    "Octopuses have three hearts, and two of them stop beating when they swim.",
+    "A day on Venus is longer than a year on Venus.",
+    "Bananas are berries, but strawberries aren't.",
+    "The Eiffel Tower grows about 15 cm taller in summer due to heat expansion.",
+    "Wombat poop is cube-shaped, which stops it from rolling away.",
+    "There are more possible chess games than atoms in the observable universe.",
+    "Sharks existed before trees appeared on Earth.",
+    "The shortest war in history lasted 38 minutes.",
+    "Human bones are about as strong as steel, but roughly five times lighter.",
+    "A group of flamingos is called a 'flamboyance'.",
+    "Some cats are allergic to humans.",
+    "The Great Wall of China is not visible from space with the naked eye.",
+    "Hot water can freeze faster than cold water under certain conditions.",
+    "Your brain uses about 20% of your body's total energy."
+  ];
+ 
+  let lastIndex = -1;
+ 
+  function showFact(){
+    let i;
+    do {
+      i = Math.floor(Math.random() * facts.length);
+    } while (i === lastIndex && facts.length > 1);
+    lastIndex = i;
+ 
+    const card = document.getElementById('card');
+    card.classList.remove('flip');
+    void card.offsetWidth; // restart animation
+    card.classList.add('flip');
+ 
+    document.getElementById('count').textContent = 'FACT ' + String(i + 1).padStart(2, '0');
+    document.getElementById('factText').textContent = facts[i];
+  }
+ 
+  // Show a random fact on page load too — makes it feel alive immediately
+  window.onload = showFact;
+</script>
+</body>
+</html>
+ 
